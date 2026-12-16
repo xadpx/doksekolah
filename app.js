@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const els = {};
   [
-    'schoolName','category','hint','camMode','btnCamera','btnGallery','inputCapture','inputGallery','petugas','layout',
+    'schoolName','category','hint','camMode','landscape','btnCamera','btnGallery','inputCapture','inputGallery','petugas','layout',
     'count','btnClear','grid','empty','btnPreview','btnSave','barNote',
     'camera','camVideo','camFlash','camCat','camCount','camLast','camShutter','camDone',
     'viewerDlg','viewerImg','viewerClose',
@@ -20,6 +20,7 @@
     photos: [],       // {id, dataUrl, w, h, caption}
     petugas: '',
     layout: 2,
+    landscape: true,  // putar otomatis foto potret menjadi landscape
     camMode: 'live',  // 'live' = kamera dalam aplikasi, 'native' = kamera bawaan HP
     pdf: null,        // {blob, url, name, pages, size, rendered}
     busy: false,
@@ -71,7 +72,7 @@
   }
 
   function savePrefs() {
-    try { localStorage.setItem('dok.prefs', JSON.stringify({ petugas: state.petugas, layout: state.layout, camMode: state.camMode })); } catch (_) {}
+    try { localStorage.setItem('dok.prefs', JSON.stringify({ petugas: state.petugas, layout: state.layout, camMode: state.camMode, landscape: state.landscape })); } catch (_) {}
   }
 
   /* ------------------------------ UI umum ------------------------------ */
@@ -149,6 +150,16 @@
   function changed() { invalidatePdf(); updateUI(); persist(); }
 
   /* ------------------------------ Foto ------------------------------ */
+  function rotateCanvas90(c) {
+    const r = document.createElement('canvas');
+    r.width = c.height; r.height = c.width;
+    const ctx = r.getContext('2d');
+    ctx.translate(r.width, 0);
+    ctx.rotate(Math.PI / 2); // 90 derajat searah jarum jam
+    ctx.drawImage(c, 0, 0);
+    return r;
+  }
+
   function addPhoto(p) {
     state.photos.push({ id: uid(), caption: '', ...p });
     invalidatePdf();
@@ -263,13 +274,14 @@
     const src = await decode(file);
     const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight;
     const { w, h } = fit(w0, h0, CFG.IMAGE.maxSide);
-    const c = document.createElement('canvas');
+    let c = document.createElement('canvas');
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
     ctx.drawImage(src, 0, 0, w, h);
     if (src.close) src.close();
-    return { dataUrl: c.toDataURL('image/jpeg', CFG.IMAGE.quality), w, h };
+    if (state.landscape && c.height > c.width) c = rotateCanvas90(c);
+    return { dataUrl: c.toDataURL('image/jpeg', CFG.IMAGE.quality), w: c.width, h: c.height };
   }
 
   async function handleFiles(input) {
@@ -325,11 +337,12 @@
     const v = els.camVideo;
     if (!v.videoWidth) return;
     const { w, h } = fit(v.videoWidth, v.videoHeight, CFG.IMAGE.maxSide);
-    const c = document.createElement('canvas');
+    let c = document.createElement('canvas');
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(v, 0, 0, w, h);
+    if (state.landscape && c.height > c.width) c = rotateCanvas90(c);
     const dataUrl = c.toDataURL('image/jpeg', CFG.IMAGE.quality);
-    addPhoto({ dataUrl, w, h });
+    addPhoto({ dataUrl, w: c.width, h: c.height });
     cam.count++;
     els.camCount.textContent = `${cam.count} foto`;
     els.camLast.src = dataUrl; els.camLast.hidden = false;
@@ -569,8 +582,10 @@
       state.petugas = prefs.petugas || '';
       state.layout = prefs.layout === 4 ? 4 : 2;
       state.camMode = prefs.camMode === 'native' ? 'native' : 'live';
+      state.landscape = prefs.landscape !== false;
     } catch (_) {}
     els.camMode.value = state.camMode;
+    els.landscape.checked = state.landscape;
     els.petugas.value = state.petugas;
     els.layout.value = String(state.layout);
 
@@ -592,6 +607,7 @@
     els.petugas.addEventListener('input', () => { state.petugas = els.petugas.value.trim(); savePrefs(); invalidatePdf(); updateUI(); });
     els.layout.addEventListener('change', () => { state.layout = Number(els.layout.value) === 4 ? 4 : 2; savePrefs(); invalidatePdf(); updateUI(); });
 
+    els.landscape.addEventListener('change', () => { state.landscape = els.landscape.checked; savePrefs(); });
     els.camMode.addEventListener('change', () => { state.camMode = els.camMode.value === 'native' ? 'native' : 'live'; savePrefs(); });
     els.btnCamera.addEventListener('click', openCamera);
     els.btnGallery.addEventListener('click', () => els.inputGallery.click());
