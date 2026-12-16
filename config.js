@@ -5,14 +5,14 @@
 window.APP_CONFIG = {
   // URL Web App dari Google Apps Script (berakhiran /exec).
   // Didapat setelah Deploy > New deployment > Web app.
-  APPS_SCRIPT_URL: "PASTE_URL_WEB_APP_ANDA_DI_SINI",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbypFyhX5ahe7Y7UTR6eulpEbiTmlkXJV1saWdq_Egin1Uj8fwj43UsZNXYCGJcbcYPkCQ/exec",
 
   // Harus SAMA PERSIS dengan Script Property API_TOKEN di Apps Script.
   // Catatan: token ini terlihat di kode frontend, jadi fungsinya hanya
   // mencegah akses iseng, bukan pengamanan tingkat tinggi.
-  API_TOKEN: "GANTI_DENGAN_TOKEN_RAHASIA",
+  API_TOKEN: "Bali321",
 
-  SCHOOL_NAME: "Nama Sekolah Anda",
+  SCHOOL_NAME: "SDN 6 Tejakula",
 
   // Daftar kategori. Urutan = urutan di dropdown.
   // Jika diubah, ubah juga array CATEGORIES di backend/Code.gs.
