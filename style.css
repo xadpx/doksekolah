@@ -41,6 +41,8 @@ select:focus,input[type=text]:focus{border-color:var(--primary)}
 #btnGallery{display:block;margin:6px auto 0}
 
 .opts{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.setup label.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:14px 0 0}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--primary)}
 .opts summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--muted)}
 
 /* Foto */
