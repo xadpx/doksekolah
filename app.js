@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const els = {};
   [
-    'schoolName','category','hint','btnCamera','btnGallery','inputCapture','inputGallery','petugas','layout',
+    'schoolName','category','hint','camMode','btnCamera','btnGallery','inputCapture','inputGallery','petugas','layout',
     'count','btnClear','grid','empty','btnPreview','btnSave','barNote',
     'camera','camVideo','camFlash','camCat','camCount','camLast','camShutter','camDone',
     'viewerDlg','viewerImg','viewerClose',
@@ -20,6 +20,7 @@
     photos: [],       // {id, dataUrl, w, h, caption}
     petugas: '',
     layout: 2,
+    camMode: 'live',  // 'live' = kamera dalam aplikasi, 'native' = kamera bawaan HP
     pdf: null,        // {blob, url, name, pages, size, rendered}
     busy: false,
     saved: false
@@ -70,7 +71,7 @@
   }
 
   function savePrefs() {
-    try { localStorage.setItem('dok.prefs', JSON.stringify({ petugas: state.petugas, layout: state.layout })); } catch (_) {}
+    try { localStorage.setItem('dok.prefs', JSON.stringify({ petugas: state.petugas, layout: state.layout, camMode: state.camMode })); } catch (_) {}
   }
 
   /* ------------------------------ UI umum ------------------------------ */
@@ -166,6 +167,35 @@
     });
   }
 
+  function loadDataUrl(url) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error('Foto tidak bisa dibaca.'));
+      img.src = url;
+    });
+  }
+
+  async function rotatePhoto(id) {
+    const p = state.photos.find((x) => x.id === id);
+    if (!p) return;
+    try {
+      const img = await loadDataUrl(p.dataUrl);
+      const c = document.createElement('canvas');
+      c.width = p.h; c.height = p.w;
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width, 0);
+      ctx.rotate(Math.PI / 2); // putar 90 derajat searah jarum jam
+      ctx.drawImage(img, 0, 0);
+      p.dataUrl = c.toDataURL('image/jpeg', 0.85);
+      const t = p.w; p.w = p.h; p.h = t;
+      changed();
+      renderGrid();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
   function openViewer(p) {
     els.viewerImg.src = p.dataUrl;
     els.viewerDlg.showModal();
@@ -196,7 +226,12 @@
       del.setAttribute('aria-label', `Hapus foto ${i + 1}`);
       del.onclick = () => removePhoto(p.id);
 
-      wrap.append(open, badge, del);
+      const rot = document.createElement('button');
+      rot.type = 'button'; rot.className = 'rot'; rot.textContent = '↻';
+      rot.setAttribute('aria-label', `Putar foto ${i + 1}`);
+      rot.onclick = () => rotatePhoto(p.id);
+
+      wrap.append(open, badge, del, rot);
 
       const cap = document.createElement('input');
       cap.type = 'text'; cap.maxLength = 80; cap.value = p.caption || '';
@@ -257,7 +292,7 @@
 
   async function openCamera() {
     if (!state.category) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return els.inputCapture.click();
+    if (state.camMode === 'native' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return els.inputCapture.click();
     try {
       cam.stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } },
@@ -533,7 +568,9 @@
       const prefs = JSON.parse(localStorage.getItem('dok.prefs') || '{}');
       state.petugas = prefs.petugas || '';
       state.layout = prefs.layout === 4 ? 4 : 2;
+      state.camMode = prefs.camMode === 'native' ? 'native' : 'live';
     } catch (_) {}
+    els.camMode.value = state.camMode;
     els.petugas.value = state.petugas;
     els.layout.value = String(state.layout);
 
@@ -555,6 +592,7 @@
     els.petugas.addEventListener('input', () => { state.petugas = els.petugas.value.trim(); savePrefs(); invalidatePdf(); updateUI(); });
     els.layout.addEventListener('change', () => { state.layout = Number(els.layout.value) === 4 ? 4 : 2; savePrefs(); invalidatePdf(); updateUI(); });
 
+    els.camMode.addEventListener('change', () => { state.camMode = els.camMode.value === 'native' ? 'native' : 'live'; savePrefs(); });
     els.btnCamera.addEventListener('click', openCamera);
     els.btnGallery.addEventListener('click', () => els.inputGallery.click());
     els.inputCapture.addEventListener('change', () => handleFiles(els.inputCapture));
