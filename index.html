@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e6b5e">
+  <title>Dokumentasi Kondisi Sekolah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>Dokumentasi Kondisi Sekolah</h1>
+  <p id="schoolName"></p>
+</header>
+
+<main>
+  <section class="setup" aria-label="Pengaturan dokumentasi">
+    <label for="category">Kategori dokumentasi</label>
+    <select id="category" required></select>
+    <p id="hint" class="hint" role="status"></p>
+
+    <button id="btnCamera" class="btn btn-capture" type="button" disabled>AMBIL FOTO</button>
+    <button id="btnGallery" class="btn-link" type="button" disabled>Pilih dari galeri</button>
+
+    <details class="opts">
+      <summary>Pengaturan PDF</summary>
+      <label for="petugas">Nama petugas (tercetak di PDF)</label>
+      <input id="petugas" type="text" maxlength="60" autocomplete="name" placeholder="Opsional">
+      <label for="layout">Susunan foto</label>
+      <select id="layout">
+        <option value="2">2 foto per halaman (lebih besar)</option>
+        <option value="4">4 foto per halaman (lebih hemat)</option>
+      </select>
+    </details>
+  </section>
+
+  <section class="photos" aria-label="Foto sementara">
+    <div class="photos-head">
+      <h2>Foto <span id="count" class="count">0</span></h2>
+      <button id="btnClear" class="btn-link danger" type="button" hidden>Hapus semua</button>
+    </div>
+    <ul id="grid" class="grid"></ul>
+    <p id="empty" class="empty">Belum ada foto. Pilih kategori, lalu tekan AMBIL FOTO.</p>
+  </section>
+</main>
+
+<footer class="bar">
+  <p id="barNote" class="bar-note" role="status"></p>
+  <div class="bar-actions">
+    <button id="btnPreview" class="btn btn-secondary" type="button" disabled>PREVIEW PDF</button>
+    <button id="btnSave" class="btn btn-primary" type="button" disabled>SIMPAN KE GOOGLE DRIVE</button>
+  </div>
+</footer>
+
+<!-- Input kamera bawaan HP (cadangan jika kamera langsung tidak tersedia) -->
+<input id="inputCapture" type="file" accept="image/*" capture="environment" hidden>
+<input id="inputGallery" type="file" accept="image/*" multiple hidden>
+
+<!-- Kamera langsung -->
+<div id="camera" class="camera" hidden>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div id="camFlash" class="cam-flash"></div>
+  <div class="cam-top"><span id="camCat"></span><span id="camCount">0 foto</span></div>
+  <div class="cam-bar">
+    <div class="cam-last"><img id="camLast" alt="" hidden></div>
+    <button id="camShutter" class="cam-shutter" type="button" aria-label="Ambil foto"></button>
+    <button id="camDone" class="cam-done" type="button">Selesai</button>
+  </div>
+</div>
+
+<dialog id="viewerDlg" class="dlg dlg-viewer">
+  <img id="viewerImg" alt="Foto diperbesar">
+  <button id="viewerClose" class="btn btn-ghost" type="button">Tutup</button>
+</dialog>
+
+<dialog id="previewDlg" class="dlg dlg-preview">
+  <header>
+    <div>
+      <h2 id="previewTitle">Preview PDF</h2>
+      <p id="previewMeta"></p>
+    </div>
+    <a id="previewOpen" class="btn-link" target="_blank" rel="noopener">Buka PDF</a>
+  </header>
+  <div id="previewPages" class="pages"></div>
+  <footer>
+    <button id="previewBack" class="btn btn-secondary" type="button">KEMBALI EDIT</button>
+    <button id="previewSave" class="btn btn-primary" type="button">SIMPAN KE GOOGLE DRIVE</button>
+  </footer>
+</dialog>
+
+<dialog id="busyDlg" class="dlg dlg-busy">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="busyText">Memproses…</p>
+</dialog>
+
+<dialog id="resultDlg" class="dlg dlg-result">
+  <h2 id="resultTitle"></h2>
+  <p id="resultMsg"></p>
+  <div id="resultActions" class="result-actions"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button id="toastAction" type="button" hidden></button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
